@@ -18,8 +18,8 @@ export default function Sidebar() {
         <div>
           <p className="text-gray-500 text-xs uppercase tracking-wider mb-3">Módulos</p>
           <div className="flex flex-col gap-2">
-            <Link href="/clientes" className="text-gray-400 hover:text-white transition-colors text-sm">
-              Clientes
+            <Link href="/usuarios" className="text-gray-400 hover:text-white transition-colors text-sm">
+             Clientes
             </Link>
             <Link href="/auto-seo" className="text-gray-400 hover:text-white transition-colors text-sm">
               Auto SEO
