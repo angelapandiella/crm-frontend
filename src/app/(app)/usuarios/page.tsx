@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import Button from '@/components/Button';
-import Input from '@/components/Input';
+import Button from "@/components/buttons/Button";
+import Input from "@/components/buttons/Input";
+import PageState from "@/components/cards/PageState";
+import Toast from "@/components/cards/Toast";
 
 type User = {
   id: string;
@@ -10,6 +11,11 @@ type User = {
   role: string;
   createdAt: string;
 };
+
+type ToastState = {
+  message: string;
+  type: 'success' | 'error';
+} | null;
 
 export default function UsuariosPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -20,11 +26,12 @@ export default function UsuariosPage() {
   const [newPassword, setNewPassword] = useState('');
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState('');
+  const [toast, setToast] = useState<ToastState>(null);
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:3000/api/users', {
+      const res = await fetch('http://localhost:3001/api/users', {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -35,11 +42,11 @@ export default function UsuariosPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   const handleCreate = async () => {
     if (!newEmail || !newPassword) {
@@ -49,7 +56,7 @@ export default function UsuariosPage() {
     setCreating(true);
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:3000/api/users', {
+      const res = await fetch('http://localhost:3001/api/users', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -63,6 +70,7 @@ export default function UsuariosPage() {
         setNewEmail('');
         setNewPassword('');
         setFormError('');
+        setToast({ message: 'Usuario creado correctamente', type: 'success' });
         fetchUsers();
       } else {
         setFormError(data.message || 'Error al crear el usuario');
@@ -74,8 +82,7 @@ export default function UsuariosPage() {
     }
   };
 
-  if (loading) return <p className="text-gray-400 p-8">Cargando...</p>;
-  if (error) return <p className="text-red-400 p-8">{error}</p>;
+  if (loading || error) return <PageState loading={loading} error={error} />;
 
   return (
     <div className="p-8">
@@ -148,6 +155,14 @@ export default function UsuariosPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
       )}
     </div>
   );

@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import Button from '@/components/Button';
-import Input from '@/components/Input';
+import Button from "@/components/buttons/Button";
+import Input from "@/components/buttons/Input";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -25,7 +24,7 @@ export default function LoginPage() {
     if (!validate()) return;
     setLoading(true);
     try {
-      const res = await fetch('http://localhost:3000/api/auth/login', {
+      const res = await fetch('http://localhost:3001/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -33,7 +32,10 @@ export default function LoginPage() {
       const data = await res.json();
       if (data.access_token) {
         localStorage.setItem('token', data.access_token);
-        window.location.href = '/dashboard';
+        if (data.refresh_token) {
+          localStorage.setItem('refresh_token', data.refresh_token);
+        }
+         window.location.href = '/dashboard';
       } else {
         setErrors({ email: '', password: 'Credenciales incorrectas' });
       }

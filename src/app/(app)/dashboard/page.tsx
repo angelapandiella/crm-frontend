@@ -1,4 +1,4 @@
-import PrivateRoute from '@/components/PrivateRoute';
+import PrivateRoute from "@/components/layout/PrivateRoute";
 
 export default function DashboardPage() {
   return (
