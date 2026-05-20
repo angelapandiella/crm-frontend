@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Button from "@/components/buttons/Button";
 import Input from "@/components/buttons/Input";
 
@@ -30,11 +31,16 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-      if (data.access_token) {
-        localStorage.setItem('token', data.access_token);
-        if (data.refresh_token) {
-          localStorage.setItem('refresh_token', data.refresh_token);
+      console.log('Respuesta del backend:', data);
+console.log('Status:', res.status);
+console.log('¿Tiene accessToken?', !!data.accessToken);
+      if (data.accessToken) {
+        console.log('Guardando token...');
+        localStorage.setItem('token', data.access_Token);
+        if (data.refreshToken) {
+          localStorage.setItem('refresh_token', data.refresh_Token);
         }
+        console.log('Redirigiendo...');
          window.location.href = '/dashboard';
       } else {
         setErrors({ email: '', password: 'Credenciales incorrectas' });
