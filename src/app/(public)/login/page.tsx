@@ -31,17 +31,14 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-      console.log('Respuesta del backend:', data);
-console.log('Status:', res.status);
-console.log('¿Tiene accessToken?', !!data.accessToken);
+      
       if (data.accessToken) {
-        console.log('Guardando token...');
-        localStorage.setItem('token', data.access_Token);
+        localStorage.setItem('token', data.accessToken);
         if (data.refreshToken) {
-          localStorage.setItem('refresh_token', data.refresh_Token);
+          localStorage.setItem('refresh_token', data.refreshToken);
         }
-        console.log('Redirigiendo...');
-         window.location.href = '/dashboard';
+      
+        window.location.href = '/dashboard';
       } else {
         setErrors({ email: '', password: 'Credenciales incorrectas' });
       }
