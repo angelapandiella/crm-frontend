@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect, useCallback } from 'react';
 import Button from "@/components/buttons/Button";
 import Input from "@/components/buttons/Input";
 import PageState from "@/components/cards/PageState";
@@ -8,7 +9,9 @@ import Toast from "@/components/cards/Toast";
 type User = {
   id: string;
   email: string;
+  fullName: string;
   role: string;
+  isActive: boolean;
   createdAt: string;
 };
 
@@ -23,45 +26,52 @@ export default function AdminPage() {
   const [error, setError] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [newEmail, setNewEmail] = useState('');
+  const [newFullName, setNewFullName] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState('');
   const [toast, setToast] = useState<ToastState>(null);
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
 
   const fetchUsers = useCallback(async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:3001/api/users', {
+      const params = new URLSearchParams();
+      if (search) params.set('q', search);
+      if (roleFilter) params.set('role', roleFilter);
+
+      const res = await fetch(`http://localhost:3001/api/users?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      if (data.data) setUsers(data.data);
+      if (res.ok) setUsers(data.items || []);
       else setError('No tienes permisos para ver esta página');
     } catch {
       setError('Error al conectar con el servidor');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [search, roleFilter]);
 
   useEffect(() => {
-  const token = localStorage.getItem('token');
-  if (!token) {
-    window.location.href = '/login';
-    return;
-  }
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/login';
+      return;
+    }
 
-  const payload = JSON.parse(atob(token.split('.')[1]));
-  if (payload.role !== 'ADMIN') {
-    window.location.href = '/dashboard';
-    return;
-  }
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    if (payload.role !== 'ADMIN') {
+      window.location.href = '/dashboard';
+      return;
+    }
 
-  fetchUsers();
-}, [fetchUsers]);
+    fetchUsers();
+  }, [fetchUsers]);
 
   const handleCreate = async () => {
-    if (!newEmail || !newPassword) {
+    if (!newEmail || !newPassword || !newFullName) {
       setFormError('Todos los campos son obligatorios');
       return;
     }
@@ -74,12 +84,13 @@ export default function AdminPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ email: newEmail, password: newPassword }),
+        body: JSON.stringify({ email: newEmail, password: newPassword, fullName: newFullName }),
       });
       const data = await res.json();
       if (res.ok) {
         setShowModal(false);
         setNewEmail('');
+        setNewFullName('');
         setNewPassword('');
         setFormError('');
         setToast({ message: 'Usuario creado correctamente', type: 'success' });
@@ -113,6 +124,24 @@ export default function AdminPage() {
     }
   };
 
+  const handleReactivate = async (id: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`http://localhost:3001/api/users/${id}/reactivate`, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        setToast({ message: 'Usuario reactivado correctamente', type: 'success' });
+        fetchUsers();
+      } else {
+        setToast({ message: 'Error al reactivar el usuario', type: 'error' });
+      }
+    } catch {
+      setToast({ message: 'Error al conectar con el servidor', type: 'error' });
+    }
+  };
+
   if (loading || error) return <PageState loading={loading} error={error} />;
 
   return (
@@ -120,7 +149,25 @@ export default function AdminPage() {
       <h1 className="text-2xl font-bold text-white mb-1">Panel de administración</h1>
       <p className="text-gray-400 text-sm mb-8">Gestión de usuarios del sistema</p>
 
-      <div className="flex justify-end mb-4">
+      <div className="flex justify-between items-center mb-4 gap-3">
+        <div className="flex gap-3 flex-1">
+          <input
+            type="text"
+            placeholder="Buscar por nombre o email..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-xs"
+          />
+          <select
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            className="bg-gray-900 border border-gray-800 rounded-xl px-4 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >
+            <option value="">Todos los roles</option>
+            <option value="ADMIN">Admin</option>
+            <option value="EDITOR">Editor</option>
+          </select>
+        </div>
         <Button variant="primary" onClick={() => setShowModal(true)}>
           + Nuevo usuario
         </Button>
@@ -130,8 +177,10 @@ export default function AdminPage() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-gray-400 border-b border-gray-800">
+              <th className="text-left pb-3">Nombre</th>
               <th className="text-left pb-3">Email</th>
               <th className="text-left pb-3">Rol</th>
+              <th className="text-left pb-3">Estado</th>
               <th className="text-left pb-3">Creado</th>
               <th className="text-left pb-3">Acciones</th>
             </tr>
@@ -139,6 +188,7 @@ export default function AdminPage() {
           <tbody>
             {users.map((user) => (
               <tr key={user.id} className="border-b border-gray-800 text-gray-300">
+                <td className="py-3">{user.fullName}</td>
                 <td className="py-3">{user.email}</td>
                 <td className="py-3">
                   <span className={`px-2 py-1 rounded-lg text-xs ${
@@ -149,11 +199,26 @@ export default function AdminPage() {
                     {user.role}
                   </span>
                 </td>
+                <td className="py-3">
+                  <span className={`px-2 py-1 rounded-lg text-xs ${
+                    user.isActive
+                      ? 'bg-green-500/20 text-green-400'
+                      : 'bg-red-500/20 text-red-400'
+                  }`}>
+                    {user.isActive ? 'Activo' : 'Inactivo'}
+                  </span>
+                </td>
                 <td className="py-3">{new Date(user.createdAt).toLocaleDateString('es-ES')}</td>
                 <td className="py-3">
-                  <Button variant="danger" onClick={() => handleDelete(user.id)}>
-                    Desactivar
-                  </Button>
+                  {user.isActive ? (
+                    <Button variant="danger" onClick={() => handleDelete(user.id)}>
+                      Desactivar
+                    </Button>
+                  ) : (
+                    <Button variant="secondary" onClick={() => handleReactivate(user.id)}>
+                      Reactivar
+                    </Button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -166,6 +231,12 @@ export default function AdminPage() {
           <div className="bg-gray-900 border border-gray-800 rounded-2xl p-8 w-full max-w-md">
             <h2 className="text-white font-bold text-lg mb-6">Nuevo usuario</h2>
             <div className="flex flex-col gap-4">
+              <Input
+                label="Nombre completo"
+                placeholder="Nombre Apellido"
+                value={newFullName}
+                onChange={(e) => setNewFullName(e.target.value)}
+              />
               <Input
                 label="Email"
                 type="email"
