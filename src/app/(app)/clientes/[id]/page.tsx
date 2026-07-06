@@ -133,6 +133,15 @@ export default function ClienteDetallePage() {
           </div>
         </div>
 
+        <div className="flex gap-3">
+          <Button variant="secondary" onClick={() => router.push(`/clientes/${id}/editar`)}>
+            Editar cliente
+          </Button>
+          <Button variant="danger" onClick={handleDeactivate}>
+            Desactivar cliente
+          </Button>
+        </div>
+
         <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
           <h2 className="text-white font-semibold mb-4">Acciones rápidas</h2>
           <div className="flex flex-col gap-3">
