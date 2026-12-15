@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+CRM Frontend
 
-## Getting Started
+Interfaz web de un CRM multi-tenant para una agencia de marketing, con módulo de automatización de artículos SEO. Desarrollada por Ángela Pandiella Álvarez durante las prácticas en Agencia Egos (marzo – junio 2026).
 
-First, run the development server:
+Este repositorio contiene solo el frontend. La API (NestJS + Prisma + PostgreSQL) está en crm-backend.
 
-```bash
+Qué hace
+
+Un editor configura, para cada cliente de la agencia, el contexto del blog, el tono editorial, la cadencia de publicación y las keywords. El backend genera los artículos con un LLM, los deja como borrador en el WordPress del cliente y los encola para revisión humana. Esta interfaz es el panel desde el que se gestiona el sistema.
+
+Funcionalidades
+Inicio de sesión con JWT (accessToken / refreshToken)
+Dashboard
+Gestión de clientes: listado, alta y edición
+Gestión de usuarios
+Perfil de usuario
+Panel de administración
+Roles: ADMIN / EDITOR global y OWNER / EDITOR por cliente
+Tecnologías
+Next.js 16 (React 19, App Router)
+TypeScript 5.9
+Tailwind CSS 4
+ESLint 9 con eslint-config-next
+Requisitos previos
+Node.js 20.9 o superior (requisito de Next.js 16)
+El backend crm-backend en marcha, escuchando en el puerto 3001 (en su .env: PORT=3001)
+Instalación y arranque
+bash
+# 1. Clonar el repositorio
+git clone https://github.com/angelapandiella/crm-frontend.git
+cd crm-frontend
+
+# 2. Instalar dependencias
+npm install
+
+# 3. Crear el archivo de variables de entorno
+cp .env.example .env.local
+
+# 4. Arrancar en modo desarrollo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La app quedará disponible en http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+CORS: en el .env del backend, CORS_ORIGIN debe coincidir exactamente con el origen del frontend (http://localhost:3000). Si no, el navegador bloquea las llamadas a la API.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Variables de entorno
 
-## Learn More
+Crea un archivo .env.local en la raíz del proyecto (hay una plantilla en .env.example):
 
-To learn more about Next.js, take a look at the following resources:
+Variable	Descripción	Ejemplo
+NEXT_PUBLIC_API_URL	URL base de la API del backend	http://localhost:3001/api
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Las variables con prefijo NEXT_PUBLIC_ se incluyen en el código que llega al navegador. No guardes en ellas secretos ni claves privadas.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Scripts disponibles
+Comando	Qué hace
+npm run dev	Arranca el servidor de desarrollo
+npm run build	Genera la versión de producción
+npm run start	Sirve la versión de producción
+npm run lint	Revisa el código con ESLint
+Estructura del proyecto
+src/
+├── app/
+│   ├── (app)/            # Páginas de la aplicación
+│   │   ├── admin/
+│   │   ├── clientes/     # Listado, alta (nuevo) y edición ([id]/editar)
+│   │   ├── dashboard/
+│   │   ├── perfil/
+│   │   └── usuarios/
+│   ├── (public)/
+│   │   └── login/        # Página pública de acceso
+│   └── api/              # Route handlers de Next.js
+├── components/
+│   ├── buttons/
+│   ├── cards/
+│   └── layout/
+├── services/             # Llamadas a la API del backend
+└── types/                # Tipos de TypeScript
+Autenticación
 
-## Deploy on Vercel
+El frontend se conecta a la API con un par de tokens JWT: un accessToken de vida corta (15 min) para las peticiones y un refreshToken (7 días) para obtener uno nuevo cuando caduca.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Documentación relacionada
+crm-backend: API, modelo de datos y pipeline de generación
+Swagger de la API en desarrollo: http://localhost:3001/docs
+Autora
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Ángela Pandiella Álvarez GitHub · angelapandiella7@gmail.com

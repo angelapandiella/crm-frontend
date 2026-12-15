@@ -153,7 +153,7 @@ export default function ClienteDetallePage() {
             </Button>
             <Button variant="secondary" onClick={() => router.push(`/clientes/${id}/articulos`)}>
               Ver artículos
-            </Button>
+            </Button> 
           </div>
         </div>
       </div>
